@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Bank | Dashboard</title>
+    <style>
+        :root {
+            --primary-blue: #1a237e;
+            --secondary-blue: #3f51b5;
+            --success-green: #2e7d32;
+            --danger-red: #c62828;
+            --light-gray: #f5f5f5;
+            --text-dark: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: var(--light-gray);
+            color: var(--text-dark);
+        }
+
+        /* Navigation */
+        nav {
+            background-color: var(--primary-blue);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .welcome-section {
+            margin-bottom: 2rem;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .balance-card h3 {
+            margin: 0;
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+            margin: 0.5rem 0;
+        }
+
+        /* Table Styling */
+        .transactions-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .transactions-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: #fafafa;
+            padding: 1rem;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 2px solid #eee;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background-color: #fcfcfc;
+        }
+
+        .amount {
+            font-weight: 600;
+        }
+
+        .amount.credit {
+            color: var(--success-green);
+        }
+
+        .amount.debit {
+            color: var(--danger-red);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            background: #eee;
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: 1px solid white;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: white;
+            color: var(--primary-blue);
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">APEX BANK</div>
+        <div class="user-controls">
+            <span id="nav-user-name">Loading...</span>
+            <button class="btn-logout" onclick="handleLogout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <section class="welcome-section">
+            <h1 id="welcome-msg">Welcome back!</h1>
+            <p>Here is your account activity as of today.</p>
+        </section>
+
+        <div class="dashboard-grid">
+            <div class="card balance-card">
+                <h3>Total Balance</h3>
+                <div class="balance-amount" id="total-balance">$0.00</div>
+                <div style="color: var(--success-green); font-size: 0.9rem;">+2.4% from last month</div>
+            </div>
+        </div>
+
+        <div class="transactions-container">
+            <div class="transactions-header">
+                <h2 style="margin: 0;">Recent Transactions</h2>
+            </div>
+            <table id="transactions-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="transactions-body">
+                    <!-- JavaScript will populate this -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Mock Data for Demo
+        const userData = {
+            firstName: "Alex",
+            lastName: "Rivers",
+            balance: 5420.50,
+            currency: "$"
+        };
+
+        const transactions = [
+            { id: 1, date: "2023-10-24", description: "Apple Store Purchase", amount: -129.00, status: "Completed" },
+            { id: 2, date: "2023-10-23", description: "Monthly Salary - TechCorp", amount: 4200.00, status: "Completed" },
+            { id: 3, date: "2023-10-22", description: "Starbucks Coffee", amount: -5.75, status: "Completed" },
+            { id: 4, date: "2023-10-21", description: "Amazon.com Refresh", amount: -42.50, status: "Pending" },
+            { id: 5, date: "2023-10-20", description: "Utility Bill - Electric", amount: -85.20, status: "Completed" }
+        ];
+
+        // Function to initialize the dashboard
+        function initDashboard() {
+            // Set User Info
+            document.getElementById('nav-user-name').textContent = `${userData.firstName} ${userData.lastName}`;
+            document.getElementById('welcome-msg').textContent = `Welcome back, ${userData.firstName}!`;
+            document.getElementById('total-balance').textContent = formatCurrency(userData.balance);
+
+            renderTransactions();
+        }
+
+        // Helper to format currency
+        function formatCurrency(amount) {
+            return userData.currency + amount.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // Render transactions to the table
+        function renderTransactions() {
+            const tableBody = document.getElementById('transactions-body');
+            tableBody.innerHTML = ''; // Clear existing
+
+            transactions.forEach(tx => {
+                const row = document.createElement('tr');
+                const isCredit = tx.amount > 0;
+                
+                row.innerHTML = `
+                    <td>${tx.date}</td>
+                    <td>${tx.description}</td>
+                    <td><span class="status-badge">${tx.status}</span></td>
+                    <td class="amount ${isCredit ? 'credit' : 'debit'}">
+                        ${isCredit ? '+' : ''}${formatCurrency(tx.amount)}
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function handleLogout() {
+            alert("Logging out... In a real app, this would clear the session and redirect.");
+        }
+
+        // Run on load
+        window.onload = initDashboard;
+    </script>
+</body>
+</html>
